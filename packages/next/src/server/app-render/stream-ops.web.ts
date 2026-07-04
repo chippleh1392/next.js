@@ -73,7 +73,17 @@ export type ServerPrerenderComponentMod = {
 
 export type FlightPayload = Parameters<FlightRenderToReadableStream>[0]
 export type FlightClientModules = Parameters<FlightRenderToReadableStream>[1]
-export type FlightRenderOptions = Parameters<FlightRenderToReadableStream>[2]
+
+// The options our Flight render wrappers accept, taken from React's Flight
+// `renderToReadableStream`. `signal` aborts the render: the Web wrapper passes
+// it straight to `renderToReadableStream`, while the Node wrapper aborts the
+// pipeable returned by `renderToPipeableStream` (which has no `signal` option)
+// when it fires.
+export type FlightRenderOptions = NonNullable<
+  Parameters<
+    (typeof import('react-server-dom-webpack/server.node'))['renderToReadableStream']
+  >[2]
+>
 
 export type FizzStreamResult = {
   stream: AnyStream
